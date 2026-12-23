@@ -1103,6 +1103,15 @@ if (empty($reshook)) {
 					if ($line->pos_printer_id > 0) {
 						continue;
 					} // If this line is sended to printer create new line
+					// Hook: a module may forbid adding the quantity to this existing line (return > 0), a new line is then created
+					$parameters = array('line' => $line, 'prod' => $prod, 'qty' => $qty, 'price' => $price);
+					$reshookgroup = $hookmanager->executeHooks('takeposCanGroupLine', $parameters, $invoice, $action);
+					if ($reshookgroup < 0) {
+						setEventMessages($hookmanager->error, $hookmanager->errors, 'errors');
+					}
+					if ($reshookgroup > 0) {
+						continue;
+					}
 					// check if qty in stock
 					if (getDolGlobalString('TAKEPOS_QTY_IN_STOCK') && (($line->qty + $qty) > $prod->stock_reel)) {
 						$invoice->error = $langs->trans("ErrorStockIsNotEnough");
